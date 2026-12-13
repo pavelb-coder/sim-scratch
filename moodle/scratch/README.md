@@ -45,6 +45,16 @@ The Scratch editor is bundled inside the plugin; it does not depend on GitHub Pa
 - The language list in **Settings → Language** is capped to the available height, so the menu no
   longer pulls the editor page up and down while it is open.
 
+## Package size
+
+Tutorial images ship once per language (~51 MB of PNGs) and are used only by the tutorial
+library, which this plugin hides. The build skips them, so the install ZIP is about 15 MB
+instead of 68 MB — small enough for typical `upload_max_filesize` limits (2–40 MB).
+
+```bash
+SCRATCH_KEEP_TUTORIAL_IMAGES=1 node scripts/build-moodle-plugin.js   # full package
+```
+
 ## Permissions
 
 - `mod/scratch:addinstance` — add activity (editing teacher, manager).

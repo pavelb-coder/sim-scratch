@@ -11,10 +11,24 @@ const SRC = path.join(ROOT, 'public', 'vendor');
 const DEST = path.join(ROOT, 'moodle', 'scratch', 'assets', 'vendor');
 const PLUGIN = path.join(ROOT, 'moodle', 'scratch');
 
+// Tutorial images are shipped once per language (~55 MB of PNGs) and are only used by the
+// tutorial library, which this plugin hides. Dropping them keeps the install ZIP small enough
+// for default PHP upload limits. Set SCRATCH_KEEP_TUTORIAL_IMAGES=1 to build the full package.
+const KEEP_TUTORIAL_IMAGES = process.env.SCRATCH_KEEP_TUTORIAL_IMAGES === '1';
+// Names look like "add-effects.es.9c26bc01562608a60630.png": locale, then content hash.
+const LOCALE_TUTORIAL_IMAGE = /\.[a-z]{2}(?:_[A-Z]{2})?\.[0-9a-f]{8,}\.(?:png|jpe?g|gif)$/;
+let skippedImages = 0;
+let skippedBytes = 0;
+
 function copyDir(src, dest) {
   fs.mkdirSync(dest, { recursive: true });
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
     if (entry.name.endsWith('.gz')) continue;
+    if (!KEEP_TUTORIAL_IMAGES && entry.isFile() && LOCALE_TUTORIAL_IMAGE.test(entry.name)) {
+      skippedImages++;
+      skippedBytes += fs.statSync(path.join(src, entry.name)).size;
+      continue;
+    }
     const s = path.join(src, entry.name);
     const d = path.join(dest, entry.name);
     if (entry.isDirectory()) copyDir(s, d);
@@ -80,4 +94,8 @@ if (fs.existsSync(extWorker)) {
   fs.copyFileSync(extWorker, path.join(PLUGIN, 'extension-worker.js'));
 }
 
+if (skippedImages) {
+  console.log('skipped ' + skippedImages + ' localised tutorial images (' +
+    (skippedBytes / 1048576).toFixed(1) + ' MB); set SCRATCH_KEEP_TUTORIAL_IMAGES=1 to keep them');
+}
 console.log('Moodle plugin assets built at ' + DEST);

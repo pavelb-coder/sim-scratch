@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1 (2026-11-14)
+
+- Install ZIP reduced from 68 MB to about 15 MB by leaving out the per-language tutorial
+  images; the tutorial library is hidden in this plugin anyway. Use
+  `SCRATCH_KEEP_TUTORIAL_IMAGES=1` to build the full package.
+
 ## 1.2.0 (2026-11-14)
 
 - The editor opens on an empty project and offers to continue the saved one
