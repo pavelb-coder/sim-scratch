@@ -3,6 +3,7 @@
   "version": "1.1.0",
   "private": true,
   "description": "Scratch-only block coding editor: local .sb3 open/save, browser autosave, no Roblox/Arduino modes.",
+  "bin": "server.js",
   "scripts": {
     "prestart": "node scripts/compress.js --if-missing",
     "start": "node server.js",
@@ -11,7 +12,14 @@
     "sync:watch": "node scripts/sync.js watch",
     "sync:moodle": "node scripts/sync-moodle-branch.js",
     "compress": "node scripts/compress.js",
-    "build:pages": "node scripts/build-pages.js"
+    "build:pages": "node scripts/build-pages.js",
+    "build:portable": "pkg . --targets node22-win-x64 --output ScratchCode.exe"
+  },
+  "pkg": {
+    "assets": ["public/**/*"]
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "6.26.3"
   },
   "engines": {
     "node": ">=18"
