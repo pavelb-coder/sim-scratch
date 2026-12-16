@@ -1,4 +1,8 @@
-# Scratch Code / sim-scratch
+# Scratch Code
+
+## Portable Windows app
+
+A self-contained Windows 10/11 x64 build (bundled Node.js runtime and local editor server) is produced by the **Build portable Windows EXE** GitHub Actions workflow on pushes to `main`. Download its `ScratchCode-portable-windows-x64` artifact from the workflow run. The app binds to `127.0.0.1` only and opens the editor in your browser. See [`README-portable.txt`](README-portable.txt) for details.
 
 Локальный редактор блоков **только Scratch**: без Roblox, Arduino и Minecraft.
 Внутри официальный `scratch-gui` 5.3.0 (AGPL-3.0-only) + React 16.14.

@@ -2,14 +2,18 @@
 const http = require('http');
 const https = require('https');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
+const { spawn } = require('child_process');
 const { URL } = require('url');
 
 const PORT = Number(process.env.PORT || 8083);
-const HOST = process.env.HOST || '0.0.0.0';
+// Keep the local project shim private to this computer by default.
+const HOST = process.env.HOST || '127.0.0.1';
 const ROOT = path.join(__dirname, 'public');
 const VENDOR = path.join(ROOT, 'vendor', 'scratch-gui');
-const CACHE = path.join(__dirname, '.asset-cache');
+const DATA_ROOT = process.env.LOCALAPPDATA || process.env.XDG_CACHE_HOME || path.join(os.homedir(), '.cache');
+const CACHE = path.join(DATA_ROOT, 'ScratchCode', 'asset-cache');
 fs.mkdirSync(CACHE, { recursive: true });
 
 const MIME = {
@@ -193,6 +197,15 @@ server.on('error', err => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Scratch-only editor listening on http://${HOST}:${PORT}`);
-  console.log(`Local URL: http://localhost:${PORT}`);
+  const url = `http://127.0.0.1:${PORT}`;
+  console.log(`Scratch Code is ready: ${url}`);
+  // A double-clicked portable Windows executable opens the editor automatically.
+  if (process.pkg && process.platform === 'win32' && process.env.SCRATCH_NO_BROWSER !== '1') {
+    const child = spawn('cmd.exe', ['/d', '/s', '/c', `start "Scratch Code" "${url}"`], {
+      detached: true,
+      stdio: 'ignore',
+      windowsHide: true
+    });
+    child.unref();
+  }
 });
